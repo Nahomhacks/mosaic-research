@@ -198,4 +198,3 @@ adapter before broadening into the full research pipeline.
 
 See [architecture.md](docs/architecture.md) and
 [milestone-1.md](docs/milestone-1.md) for design and acceptance details.
-
