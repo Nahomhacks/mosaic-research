@@ -206,6 +206,7 @@ class DashboardApiTests(unittest.TestCase):
         with (
             patch("mosaic.dashboard.create_dashboard_server", return_value=fake_server),
             patch("mosaic.dashboard.shutil.which", return_value="node"),
+            patch("mosaic.dashboard.Path.is_file", return_value=True),
             patch("mosaic.dashboard.subprocess.Popen", side_effect=OSError("spawn failed")),
         ):
             with self.assertRaisesRegex(DomainError, "could not be started"):
