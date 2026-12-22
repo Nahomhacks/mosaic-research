@@ -65,7 +65,7 @@ python -m mosaic config set `
   --set max_risk_per_trade_pct=0.5 `
   --set max_initial_position_pct=5 `
   --set max_full_position_pct=10 `
-  --set behavioral_weaknesses='["chasing breakouts","overtrading"]'
+  --set 'behavioral_weaknesses=chasing breakouts,overtrading'
 ```
 
 Percent settings use percentage points: `0.5` means 0.5%.
@@ -83,7 +83,7 @@ python -m mosaic /INGEST TEST `
   --source-type filing `
   --source-date 2026-08-07 `
   --period "Quarter ended 2026-06-30" `
-  --claim "[FACT] Reported cash was $125 million." `
+  --claim '[FACT] Reported cash was $125 million.' `
   --type FACT `
   --reliability HIGH `
   --direction NEUTRAL `
@@ -92,22 +92,29 @@ python -m mosaic /INGEST TEST `
   --client-id 2026q2-cash
 ```
 
-Preserve a conflict rather than replacing either fact:
-
-```powershell
-python -m mosaic /INGEST TEST `
-  --source "Secondary database" `
-  --claim "[UNVERIFIED] Cash was $119 million for the same period." `
-  --type UNVERIFIED `
-  --conflicts-with E001 `
-  --conflict-reason "Same period and metric, different values"
-```
+Use single quotes in PowerShell when a claim includes `$` amounts so PowerShell
+does not expand them as variables.
 
 Inspect the ledger and revision history:
 
 ```powershell
 python -m mosaic evidence TEST
 python -m mosaic history TEST
+```
+
+To preserve conflicting evidence without blocking the `TEST` walkthrough below
+(open conflicts block `identity_and_evidence` until conflict resolution is added
+in a later milestone), try a separate case:
+
+```powershell
+python -m mosaic /NEW CONFLICT --company "Conflict Example Corp" --exchange NYSE --horizon "1-3 years"
+python -m mosaic /INGEST CONFLICT --source "2026 Q2 10-Q" --claim '[FACT] Reported cash was $125 million.' --type FACT
+python -m mosaic /INGEST CONFLICT `
+  --source "Secondary database" `
+  --claim '[UNVERIFIED] Cash was $119 million for the same period.' `
+  --type UNVERIFIED `
+  --conflicts-with E001 `
+  --conflict-reason "Same period and metric, different values"
 ```
 
 ## Update research state
@@ -129,10 +136,11 @@ python -m mosaic /UPDATE TEST `
   --set scenario_probabilities.bear=25 `
   --set scenario_probabilities.base=50 `
   --set scenario_probabilities.bull=25 `
-  --set entry_conditions='["Retention confirms and price holds the defined level"]' `
   --set technical_invalidation="Weekly close below the defined failure level." `
   --set portfolio_fit="Sector exposure and opportunity cost reviewed." `
   --reason "Supply the minimum decision-gate inputs"
+
+python -m mosaic /UPDATE TEST --% --set "entry_conditions=[\"Retention confirms and price holds the defined level\"]" --reason "Add entry condition"
 
 python -m mosaic gate TEST identity_and_evidence PASS --evidence E001 --rationale "Identity and source periods verified"
 python -m mosaic gate TEST survival PASS --evidence E001 --rationale "Liquidity and financing reviewed"
